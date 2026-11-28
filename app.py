@@ -10,7 +10,10 @@ import google.api_core.exceptions as gexc
 # Load API Key
 # -------------------
 load_dotenv()
-API_KEY = os.getenv("GOOGLE_API_KEY")
+try:
+    API_KEY = os.getenv("GOOGLE_API_KEY") or st.secrets.get("GOOGLE_API_KEY", "")
+except Exception:
+    API_KEY = os.getenv("GOOGLE_API_KEY", "")
 if not API_KEY:
     st.error("❌ GOOGLE_API_KEY not found in environment variables.")
 genai.configure(api_key=API_KEY)
@@ -77,7 +80,7 @@ question = st.text_input("Enter your question in plain English:")
 prompt_template = """
 You are an expert AI converting English questions into SQL queries.
 
-Table Name: STUDENT  
+Table Name: STUDENT
 Columns:
 - ROLL_NO (INTEGER, PRIMARY KEY)
 - NAME (TEXT)
@@ -125,7 +128,7 @@ if submit_button and question:
 
             with st.spinner("Generating SQL query using Gemini..."):
                 sql_query = get_gemini_response(question, prompt_template, model_name)
-                
+
                 st.subheader("Generated SQL Query")
                 st.code(sql_query, language="sql")
 
