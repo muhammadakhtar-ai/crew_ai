@@ -22,13 +22,30 @@ genai.configure(api_key=API_KEY)
 # Function: Get Supported Model
 # -------------------
 def get_supported_model():
-    """List all models and pick the first one that supports generate_content"""
+    """Pick a model this API key can actually use.
+
+    New Google accounts cannot use gemini-2.5-flash (404 error), even though
+    it appears first in the model list. So prefer the latest Flash model
+    that Google recommends for new users, then fall back safely.
+    """
+    preferred = [
+        "models/gemini-3.8-flash",
+        "models/gemini-3-flash",
+        "models/gemini-2.0-flash",
+    ]
     try:
-        models = genai.list_models()
-        for m in models:
-            if "generateContent" in m.supported_generation_methods:
-                return m.name
-        return None
+        available = [
+            m.name
+            for m in genai.list_models()
+            if "generateContent" in m.supported_generation_methods
+        ]
+        for name in preferred:
+            if name in available:
+                return name
+        for name in available:
+            if "2.5-flash" not in name:
+                return name
+        return available[0] if available else None
     except Exception as e:
         st.error(f"Error listing models: {e}")
         return None
